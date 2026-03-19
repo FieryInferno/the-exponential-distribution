@@ -16,31 +16,48 @@ ChartJS.register(LineElement, CategoryScale, LinearScale, PointElement, Filler, 
 interface Props {
   lambda: number;
   time: number;
+  mode: "pdf" | "cdf";
 }
 
-const ExponentialChart: React.FC<Props> = ({ lambda, time }) => {
+const ExponentialChart: React.FC<Props> = ({ lambda, time, mode }) => {
   const xValues = Array.from({ length: 200 }, (_, i) => i * 0.05);
-  const yValues = xValues.map((x) => lambda * Math.exp(-lambda * x));
 
-  // Shaded area (0 to t)
-  const shadedData = xValues.map((x) => (x <= time ? lambda * Math.exp(-lambda * x) : null));
+  const pdf = (x: number) => lambda * Math.exp(-lambda * x);
+  const cdf = (x: number) => 1 - Math.exp(-lambda * x);
+
+  const yValues = xValues.map((x) => (mode === "pdf" ? pdf(x) : cdf(x)));
+
+  const shadedData = xValues.map((x) =>
+    x <= time ? (mode === "pdf" ? pdf(x) : cdf(x)) : null
+  );
 
   const data = {
     labels: xValues,
     datasets: [
       {
-        label: "PDF",
+        label: mode === "pdf" ? "PDF" : "CDF",
         data: yValues,
         borderWidth: 2,
         tension: 0.4,
       },
       {
-        label: "P(T ≤ t)",
+        label: "Selected Area",
         data: shadedData,
         fill: true,
         tension: 0.4,
       },
     ],
+  };
+
+  const options = {
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: (ctx: any) =>
+            `Time: ${ctx.label}, Value: ${ctx.raw.toFixed(4)}`,
+        },
+      },
+    },
   };
 
   const verticalLinePlugin = {
@@ -58,13 +75,17 @@ const ExponentialChart: React.FC<Props> = ({ lambda, time }) => {
       ctx.lineTo(xPixel, yScale.bottom);
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      // Label
+      ctx.fillText(`t = ${time.toFixed(2)}`, xPixel + 5, yScale.top + 15);
+
       ctx.restore();
     },
   };
 
   return (
-    <div className="p-4 border rounded-2xl shadow">
-      <Line data={data} plugins={[verticalLinePlugin]} />
+    <div className="p-4 border rounded-2xl shadow bg-white">
+      <Line data={data} options={options} plugins={[verticalLinePlugin]} />
     </div>
   );
 };

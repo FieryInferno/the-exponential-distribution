@@ -1,36 +1,34 @@
 export type Mode = 'learning' | 'calculator'
 
-interface ModeToggleProps {
-  mode: Mode
-  onChange: (mode: Mode) => void
+interface Props {
+  mode: "pdf" | "cdf";
+  onChange: (m: "pdf" | "cdf") => void;
 }
 
-const ModeToggle = ({ mode, onChange }: ModeToggleProps) => {
+const ModeToggle: React.FC<Props> = ({ mode, onChange }) => {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="mb-3 text-sm font-semibold text-slate-800">Mode</p>
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+    <div className="p-4 border rounded-2xl shadow">
+      <p className="font-semibold mb-2">Chart Mode</p>
+      <div className="flex gap-2">
         <button
-          type="button"
-          onClick={() => onChange('learning')}
-          className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-            mode === 'learning' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+          onClick={() => onChange("pdf")}
+          className={`px-3 py-1 rounded ${
+            mode === "pdf" ? "bg-blue-500 text-white" : "border"
           }`}
         >
-          Learning
+          PDF
         </button>
         <button
-          type="button"
-          onClick={() => onChange('calculator')}
-          className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-            mode === 'calculator' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+          onClick={() => onChange("cdf")}
+          className={`px-3 py-1 rounded ${
+            mode === "cdf" ? "bg-blue-500 text-white" : "border"
           }`}
         >
-          Calculator
+          CDF
         </button>
       </div>
-    </section>
-  )
-}
+    </div>
+  );
+};
 
 export default ModeToggle
